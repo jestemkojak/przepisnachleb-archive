@@ -50,6 +50,18 @@ def test_rewrite_html_preserves_fragment():
     assert 'href="a/index.html#section"' in out
 
 
+def test_rewrite_html_srcset_preserves_descriptors():
+    html = (
+        '<img srcset="http://przepisnachleb.pl/wp/bread.jpg 800w, '
+        'http://other.example/x.jpg 1600w">'
+    )
+    out = rewrite_html(html, "http://przepisnachleb.pl/", "index.html", _map())
+    # known URL rewritten to local path, descriptor kept
+    assert "wp/bread.jpg 800w" in out
+    # unknown URL left untouched, descriptor kept
+    assert "http://other.example/x.jpg 1600w" in out
+
+
 def test_rewrite_css_url():
     css = 'body{background:url("http://przepisnachleb.pl/wp/bread.jpg")}'
     out = rewrite_css(css, "http://przepisnachleb.pl/style.css", "style.css", _map())
