@@ -50,4 +50,6 @@ def test_fetch_cdx_uses_domain_match_and_parses():
     captures = fetch_cdx("przepisnachleb.pl", session)
     assert session.last_params["matchType"] == "domain"
     assert session.last_params["url"] == "przepisnachleb.pl"
+    assert session.last_params["output"] == "json"
+    assert session.last_params["fl"] == "urlkey,timestamp,original,mimetype,statuscode,digest"
     assert captures[0].original == "http://przepisnachleb.pl/"
