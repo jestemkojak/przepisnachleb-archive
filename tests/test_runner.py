@@ -86,3 +86,47 @@ def test_run_resumes_and_skips_completed(tmp_path, monkeypatch):
     run(_config(tmp_path), session2)
     assert session2.fetched == []  # everything already marked ok
     assert first_count == 2
+
+
+CSS_PAYLOAD = [
+    ["urlkey", "timestamp", "original", "mimetype", "statuscode", "digest"],
+    ["pl,przepisnachleb)/style.css", "20200801000000",
+     "http://przepisnachleb.pl/style.css", "text/css", "200", "D1"],
+    ["pl,przepisnachleb)/wp/bg.jpg", "20200801000000",
+     "http://przepisnachleb.pl/wp/bg.jpg", "image/jpeg", "200", "D2"],
+]
+CSS_BODY = b'body{background:url("http://przepisnachleb.pl/wp/bg.jpg")}'
+
+
+class _CssSession:
+    def get(self, url, params=None, timeout=None):
+        if url == CDX_API:
+            return _Resp(json_payload=CSS_PAYLOAD)
+        if url.endswith("id_/http://przepisnachleb.pl/style.css"):
+            return _Resp(content=CSS_BODY)
+        return _Resp(content=b"JPEGBYTES")
+
+
+def test_run_rewrites_css_branch(tmp_path, monkeypatch):
+    monkeypatch.setattr("wayback_restore.runner.fetch",
+                        lambda url, session, delay: session.get(url).content)
+    cfg = Config(domain="przepisnachleb.pl", anchor=date(2020, 8, 1),
+                 out=tmp_path / "site", delay=0.0)
+    run(cfg, _CssSession())
+    css = (tmp_path / "site" / "style.css").read_text()
+    assert "url(wp/bg.jpg)" in css  # CSS url() rewritten to local relative path
+
+
+def test_run_records_errors_and_continues(tmp_path, monkeypatch):
+    def flaky_fetch(url, session, delay):
+        if url.endswith("id_/http://przepisnachleb.pl/wp/bread.jpg"):
+            raise RuntimeError("boom")
+        return session.get(url).content
+
+    monkeypatch.setattr("wayback_restore.runner.fetch", flaky_fetch)
+    session = _FakeSession()
+    manifest = run(_config(tmp_path), session)
+    assert manifest["http://przepisnachleb.pl/wp/bread.jpg"]["status"] == "error"
+    assert manifest["http://przepisnachleb.pl/"]["status"] == "ok"
+    saved = json.loads((tmp_path / "site" / "manifest.json").read_text())
+    assert saved["http://przepisnachleb.pl/wp/bread.jpg"]["status"] == "error"
