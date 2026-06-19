@@ -7,13 +7,23 @@ from .paths import url_to_path
 
 def _ts_date(capture):
     t = capture.timestamp
-    return date(int(t[0:4]), int(t[4:6]), int(t[6:8]))
+    try:
+        return date(int(t[0:4]), int(t[4:6]), int(t[6:8]))
+    except (ValueError, IndexError):
+        return None
+
+
+def _anchor_distance(capture, anchor):
+    d = _ts_date(capture)
+    if d is None:
+        return float("inf")
+    return abs((d - anchor).days)
 
 
 def _pick(caps, anchor):
     in_2020 = [c for c in caps if c.timestamp[:4] == "2020"]
     if in_2020:
-        return min(in_2020, key=lambda c: abs((_ts_date(c) - anchor).days))
+        return min(in_2020, key=lambda c: _anchor_distance(c, anchor))
     older = [c for c in caps if c.timestamp[:4] < "2020"]
     if older:
         return max(older, key=lambda c: c.timestamp)

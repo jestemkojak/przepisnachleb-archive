@@ -130,3 +130,51 @@ def test_run_records_errors_and_continues(tmp_path, monkeypatch):
     assert manifest["http://przepisnachleb.pl/"]["status"] == "ok"
     saved = json.loads((tmp_path / "site" / "manifest.json").read_text())
     assert saved["http://przepisnachleb.pl/wp/bread.jpg"]["status"] == "error"
+
+
+# ---------------------------------------------------------------------------
+# Fix 1 belt-and-suspenders: dest must stay within config.out
+# ---------------------------------------------------------------------------
+
+ESCAPE_PAYLOAD = [
+    ["urlkey", "timestamp", "original", "mimetype", "statuscode", "digest"],
+    # This URL contains a double-slash that historically escaped config.out
+    ["pl,przepisnachleb)//etc/passwd", "20200801000000",
+     "http://przepisnachleb.pl//etc/passwd", "text/html", "200", "D1"],
+    # Normal URL included so run does something
+    ["pl,przepisnachleb)/", "20200801000000", "http://przepisnachleb.pl/",
+     "text/html", "200", "D2"],
+]
+
+
+class _EscapeSession:
+    def get(self, url, params=None, timeout=None):
+        if url == CDX_API:
+            return _Resp(json_payload=ESCAPE_PAYLOAD)
+        return _Resp(content=b"<html></html>")
+
+
+def test_path_escape_is_blocked_and_recorded(tmp_path, monkeypatch):
+    monkeypatch.setattr("wayback_restore.runner.fetch",
+                        lambda url, session, delay: session.get(url).content)
+    cfg = Config(domain="przepisnachleb.pl", anchor=date(2020, 8, 1),
+                 out=tmp_path / "site", delay=0.0)
+    manifest = run(cfg, _EscapeSession())
+    # The escaping URL must not have written anything outside the output dir
+    assert not (tmp_path / "etc").exists(), "/etc must NOT have been written"
+    assert not Path("/etc/passwd/index.html").exists()
+    # The normal homepage should still be downloaded
+    assert manifest.get("http://przepisnachleb.pl/", {}).get("status") == "ok"
+
+
+# ---------------------------------------------------------------------------
+# Fix 3: manifest file is written atomically (no .tmp left behind on success)
+# ---------------------------------------------------------------------------
+
+def test_manifest_write_is_atomic(tmp_path, monkeypatch):
+    monkeypatch.setattr("wayback_restore.runner.fetch",
+                        lambda url, session, delay: session.get(url).content)
+    session = _FakeSession()
+    run(_config(tmp_path), session)
+    tmp_file = tmp_path / "site" / "manifest.json.tmp"
+    assert not tmp_file.exists(), ".tmp sentinel must not remain after successful run"

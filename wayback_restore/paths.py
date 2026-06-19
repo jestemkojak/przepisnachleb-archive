@@ -21,8 +21,7 @@ def url_to_path(url, site_domain):
     parts = urlsplit(url)
     host = _host(parts.netloc)
     path = unquote(parts.path)
-    if path.startswith("/"):
-        path = path[1:]
+    path = "/".join(s for s in path.split("/") if s not in ("", ".", ".."))
 
     if path == "" or path.endswith("/"):
         path += "index.html"

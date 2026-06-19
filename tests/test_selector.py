@@ -67,3 +67,13 @@ def test_collapses_url_variants_to_single_best():
     assert len(chosen) == 1
     only = next(iter(chosen.values()))
     assert only.timestamp == "20200808141346"
+
+
+def test_malformed_timestamp_does_not_crash_selection():
+    caps = [
+        _cap("20200230000000"),   # Feb 30 — not a real calendar date
+        _cap("20200801000000"),   # valid, the one that should win
+    ]
+    chosen = select_best(caps, date(2020, 8, 1), "przepisnachleb.pl")
+    only = next(iter(chosen.values()))
+    assert only.timestamp == "20200801000000"

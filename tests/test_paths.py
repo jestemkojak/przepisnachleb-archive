@@ -44,3 +44,15 @@ def test_query_with_slash_is_sanitized():
 
 def test_dotfile_segment_treated_as_directory():
     assert url_to_path("http://przepisnachleb.pl/.htaccess", D) == ".htaccess/index.html"
+
+
+def test_double_slash_is_not_absolute():
+    assert url_to_path("http://przepisnachleb.pl//etc/passwd", D) == "etc/passwd/index.html"
+
+
+def test_dotdot_segments_are_stripped():
+    assert url_to_path("http://przepisnachleb.pl/../../etc/passwd", D) == "etc/passwd/index.html"
+
+
+def test_encoded_dotdot_segments_are_stripped():
+    assert url_to_path("http://przepisnachleb.pl/%2e%2e/secret/x.jpg", D) == "secret/x.jpg"
