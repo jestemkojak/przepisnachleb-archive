@@ -45,7 +45,7 @@ def run(config, session, manifest_path=None):
     manifest_path = manifest_path or (config.out / "manifest.json")
 
     captures = fetch_cdx(config.domain, session)
-    selected = select_best(captures, config.anchor)
+    selected = select_best(captures, config.anchor, config.domain)
     if not config.external:
         selected = {u: c for u, c in selected.items()
                     if _is_same_domain(u, config.domain)}

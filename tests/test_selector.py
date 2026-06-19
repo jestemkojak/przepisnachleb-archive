@@ -13,7 +13,7 @@ def test_drops_non_200_keeps_revisit():
         _cap("20200801000000", status="404"),
         _cap("20200802000000", status="-", mime="warc/revisit"),
     ]
-    chosen = select_best(caps, date(2020, 8, 1))
+    chosen = select_best(caps, date(2020, 8, 1), "przepisnachleb.pl")
     assert chosen["http://przepisnachleb.pl/"].timestamp == "20200802000000"
 
 
@@ -23,7 +23,7 @@ def test_prefers_2020_capture_closest_to_anchor():
         _cap("20200730000000"),
         _cap("20201201000000"),
     ]
-    chosen = select_best(caps, date(2020, 8, 1))
+    chosen = select_best(caps, date(2020, 8, 1), "przepisnachleb.pl")
     assert chosen["http://przepisnachleb.pl/"].timestamp == "20200730000000"
 
 
@@ -33,7 +33,7 @@ def test_falls_back_to_most_recent_older_when_no_2020():
         _cap("20190615000000"),
         _cap("20211231000000"),
     ]
-    chosen = select_best(caps, date(2020, 8, 1))
+    chosen = select_best(caps, date(2020, 8, 1), "przepisnachleb.pl")
     assert chosen["http://przepisnachleb.pl/"].timestamp == "20190615000000"
 
 
@@ -42,7 +42,7 @@ def test_falls_back_to_earliest_newer_when_only_newer():
         _cap("20211231000000"),
         _cap("20230101000000"),
     ]
-    chosen = select_best(caps, date(2020, 8, 1))
+    chosen = select_best(caps, date(2020, 8, 1), "przepisnachleb.pl")
     assert chosen["http://przepisnachleb.pl/"].timestamp == "20211231000000"
 
 
@@ -51,5 +51,19 @@ def test_groups_by_url():
         _cap("20200801000000", url="http://przepisnachleb.pl/a/"),
         _cap("20200801000000", url="http://przepisnachleb.pl/b/"),
     ]
-    chosen = select_best(caps, date(2020, 8, 1))
+    chosen = select_best(caps, date(2020, 8, 1), "przepisnachleb.pl")
     assert set(chosen) == {"http://przepisnachleb.pl/a/", "http://przepisnachleb.pl/b/"}
+
+
+def test_collapses_url_variants_to_single_best():
+    # All of these map to index.html; the 2020-closest one must win.
+    caps = [
+        _cap("20130406221311", url="http://przepisnachleb.pl"),
+        _cap("20210518181234", url="https://przepisnachleb.pl/"),
+        _cap("20200808141346", url="http://przepisnachleb.pl:80/"),
+    ]
+    chosen = select_best(caps, date(2020, 8, 1), "przepisnachleb.pl")
+    # Exactly one capture chosen for the homepage, and it is the 2020 one.
+    assert len(chosen) == 1
+    only = next(iter(chosen.values()))
+    assert only.timestamp == "20200808141346"

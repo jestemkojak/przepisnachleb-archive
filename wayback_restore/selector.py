@@ -2,6 +2,8 @@
 from collections import defaultdict
 from datetime import date
 
+from .paths import url_to_path
+
 
 def _ts_date(capture):
     t = capture.timestamp
@@ -18,10 +20,14 @@ def _pick(caps, anchor):
     return min(caps, key=lambda c: c.timestamp)
 
 
-def select_best(captures, anchor):
+def select_best(captures, anchor, domain):
     keep = [c for c in captures
             if c.statuscode == "200" or c.mimetype == "warc/revisit"]
-    by_url = defaultdict(list)
+    by_path = defaultdict(list)
     for c in keep:
-        by_url[c.original].append(c)
-    return {url: _pick(caps, anchor) for url, caps in by_url.items()}
+        by_path[url_to_path(c.original, domain)].append(c)
+    chosen = {}
+    for caps in by_path.values():
+        pick = _pick(caps, anchor)
+        chosen[pick.original] = pick
+    return chosen
