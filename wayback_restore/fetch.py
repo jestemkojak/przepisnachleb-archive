@@ -21,5 +21,5 @@ def fetch(url, session, delay=0.75, max_retries=5, sleep=time.sleep):
         resp.raise_for_status()
         sleep(delay)
         return resp.content
-    last.raise_for_status()
-    raise RuntimeError(f"exhausted retries for {url}")
+    raise RuntimeError(
+        f"exhausted {max_retries} retries for {url} (last status: {last.status_code})")

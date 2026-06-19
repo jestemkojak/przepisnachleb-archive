@@ -34,10 +34,17 @@ def test_fetch_retries_then_succeeds():
     out = fetch("http://x", session, delay=0.1, sleep=sleeps.append)
     assert out == b"hello"
     assert session.calls == 3
-    assert sleeps[:2] == [0.1, 0.2]  # exponential backoff between retries
+    assert sleeps == [0.1, 0.2, 0.1]  # two backoffs, then post-success delay
 
 
 def test_fetch_raises_on_persistent_error():
     session = _Session([_Resp(503)] * 5)
     with pytest.raises(RuntimeError):
         fetch("http://x", session, delay=0.0, max_retries=5, sleep=lambda _s: None)
+
+
+def test_fetch_retries_on_429():
+    session = _Session([_Resp(429), _Resp(200, b"ok")])
+    out = fetch("http://x", session, delay=0.1, sleep=lambda _s: None)
+    assert out == b"ok"
+    assert session.calls == 2
