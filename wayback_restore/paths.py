@@ -13,7 +13,8 @@ def _is_same_domain(host, site_domain):
 
 
 def _has_extension(segment):
-    return "." in segment and not segment.endswith(".")
+    base = segment.lstrip(".")
+    return "." in base and not base.endswith(".")
 
 
 def url_to_path(url, site_domain):

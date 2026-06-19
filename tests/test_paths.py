@@ -36,3 +36,11 @@ def test_www_is_same_domain():
 def test_external_host_goes_under_external():
     url = "https://secure.gravatar.com/avatar/abc.png"
     assert url_to_path(url, D) == "_external/secure.gravatar.com/avatar/abc.png"
+
+
+def test_query_with_slash_is_sanitized():
+    assert url_to_path("http://przepisnachleb.pl/?u=a/b", D) == "index@u=a_b.html"
+
+
+def test_dotfile_segment_treated_as_directory():
+    assert url_to_path("http://przepisnachleb.pl/.htaccess", D) == ".htaccess/index.html"
