@@ -56,3 +56,16 @@ def test_copy_images_copies_and_warns(tmp_path):
     )
     assert (out / "a.jpg").read_bytes() == b"JPEG"
     assert len(warnings) == 1 and "missing.jpg" in warnings[0]
+
+
+def test_copy_images_rejects_unsafe_source(tmp_path):
+    site = tmp_path / "site"
+    site.mkdir()
+    out = tmp_path / "recipes" / "slug" / "images"
+    warnings = copy_images(
+        [("../../etc/passwd", "passwd"), ("/etc/shadow", "shadow")],
+        site, out,
+    )
+    assert len(warnings) == 2
+    assert all("unsafe source path" in w for w in warnings)
+    assert not out.exists()  # nothing copied, dir not even created

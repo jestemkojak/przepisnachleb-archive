@@ -59,3 +59,19 @@ def test_run_reconstructs_source_without_manifest(tmp_path):
     run(Config(site=site, out=out, domain="przepisnachleb.pl"))
     md = (out / "bagietki" / "index.md").read_text(encoding="utf-8")
     assert "source: https://przepisnachleb.pl/bagietki/" in md
+
+
+def test_run_skips_non_recipe_pages_at_discovery(tmp_path):
+    # Page has .entry_meta but NO .entry-content, so is_single_post filters it
+    # before convert_one is called. Therefore converted=0, skipped=0 (not counted).
+    site = tmp_path / "site"
+    (site / "nieprzepis").mkdir(parents=True)
+    (site / "nieprzepis" / "index.html").write_text(
+        "<html><body><div class='entry_meta'>"
+        "<a href='/category/x/'>X</a></div></body></html>",
+        encoding="utf-8",
+    )
+    out = tmp_path / "recipes"
+    summary = run(Config(site=site, out=out, domain="przepisnachleb.pl"))
+    assert summary["converted"] == 0
+    assert summary["skipped"] == 0
