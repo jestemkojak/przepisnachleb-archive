@@ -31,3 +31,8 @@ def test_render_omits_missing_date_and_empty_categories():
     # no italic tag line when there are no categories
     assert "\n*" not in md
     assert md.endswith("\n")
+
+
+def test_render_joins_multiple_categories():
+    md = to_markdown(_record(categories=["Chleb", "Inne wypieki"]))
+    assert "*Chleb, Inne wypieki*" in md

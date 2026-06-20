@@ -4,7 +4,7 @@ from markdownify import markdownify
 
 def _frontmatter(record):
     lines = ["---", f"source: {record.source}"]
-    if record.date:
+    if record.date is not None:
         lines.append(f"date: {record.date}")
     lines.append("---")
     return "\n".join(lines)
