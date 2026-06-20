@@ -34,6 +34,16 @@ def test_plan_falls_back_to_displayed_when_fullsize_absent():
     assert 'src="images/x-150x150.jpg"' in html
 
 
+def test_plan_uses_stripped_original_when_no_anchor():
+    existing = {"wp-content/uploads/foo.jpg"}
+    html, plans = plan_images(
+        '<img src="../wp-content/uploads/foo-300x200.jpg" alt="foo"/>',
+        "slug", D, lambda r: r in existing,
+    )
+    assert plans == [("wp-content/uploads/foo.jpg", "foo.jpg")]
+    assert 'src="images/foo.jpg"' in html
+
+
 def test_copy_images_copies_and_warns(tmp_path):
     site = tmp_path / "site"
     (site / "wp-content" / "uploads").mkdir(parents=True)

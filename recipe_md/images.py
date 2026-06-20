@@ -22,7 +22,7 @@ def _to_site_rel(url, page_rel_dir, domain):
         return None
     if not parts.path:
         return None
-    resolved = posixpath.normpath(posixpath.join(page_rel_dir, parts.path)).lstrip("/")
+    resolved = posixpath.normpath(posixpath.join(page_rel_dir or ".", parts.path)).lstrip("/")
     if resolved.startswith(".."):
         return None
     return resolved
@@ -76,9 +76,10 @@ def plan_images(content_html, page_rel_dir, domain, exists):
             if img.has_attr(attr):
                 del img[attr]
         anchor = img.find_parent("a")
-        if anchor is not None and anchor.get("href") \
-                and _to_site_rel(anchor["href"], page_rel_dir, domain):
-            anchor.replace_with(img)
+        if anchor is not None and anchor.get("href"):
+            href_rel = _to_site_rel(anchor["href"], page_rel_dir, domain)
+            if href_rel and href_rel.startswith(_UPLOADS_PREFIX):
+                anchor.replace_with(img)
     container = soup.body or soup
     rewritten = "".join(str(child) for child in container.children)
     return rewritten, plans
@@ -91,6 +92,9 @@ def copy_images(plans, site_root, out_images_dir):
         if dest in copied:
             continue
         copied.add(dest)
+        if source_rel.startswith("/") or ".." in source_rel.split("/"):
+            warnings.append(f"unsafe source path: {source_rel}")
+            continue
         src = site_root / source_rel
         if not src.is_file():
             warnings.append(f"missing image: {source_rel}")
