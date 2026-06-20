@@ -5,3 +5,4 @@ site/
 manifest.json
 site_download.log
 *.log
+recipes/
