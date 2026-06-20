@@ -1,0 +1,23 @@
+site_name: Przepis na chleb
+site_description: Archiwum przepisów na chleb i domowe wypieki.
+docs_dir: site_src
+theme:
+  name: material
+  language: pl
+  features:
+    - navigation.indexes
+    - navigation.sections
+    - search.suggest
+    - search.highlight
+plugins:
+  - search:
+      lang: pl
+  - literate-nav:
+      nav_file: SUMMARY.md
+markdown_extensions:
+  - admonition
+  - toc:
+      permalink: true
+validation:
+  links:
+    not_found: ignore
