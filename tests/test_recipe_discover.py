@@ -46,4 +46,6 @@ def test_find_posts_filters_tree(tmp_path):
     (site / "2013" / "02" / "index.html").write_text(LISTING_HTML, encoding="utf-8")
     (site / "category").mkdir()
     (site / "category" / "index.html").write_text(LISTING_HTML, encoding="utf-8")
+    (site / "przepisy").mkdir()
+    (site / "przepisy" / "index.html").write_text(LISTING_HTML, encoding="utf-8")
     assert find_posts(site) == ["bagietki/index.html"]
