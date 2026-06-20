@@ -54,7 +54,7 @@ Open `example-site/index.html` in a browser to view the restored site.
 |----------------------------|--------------|--------------------------------------------------------------------|
 | `--domain`                 | *(required)* | The site to restore, e.g. `example.com`.                           |
 | `--anchor`                 | `2020-08-01` | Target date (`YYYY-MM-DD`). Snapshots nearest this date are preferred. |
-| `--out`                    | `site`       | Output directory.                                                  |
+| `--out`                    | `wayback_site` | Output directory.                                                  |
 | `--delay`                  | `0.75`       | Seconds to wait between requests (politeness).                     |
 | `--limit`                  | *(none)*     | Cap the number of resources downloaded — handy for a quick test.  |
 | `--external` / `--no-external` | `--external` | Download (or skip) assets hosted on other domains.            |
@@ -138,3 +138,24 @@ Run the test suite:
 ```bash
 .venv/bin/python -m pytest
 ```
+
+## Website (GitHub Pages)
+
+The restored recipes are published as a static MkDocs site, built from the
+committed `recipes/` markdown.
+
+Build locally:
+
+```bash
+pip install -r requirements.txt
+python -m site_build          # generate site_src/ from recipes/
+mkdocs serve                  # preview at http://127.0.0.1:8000
+mkdocs build                  # render static HTML into site/
+```
+
+Deployment is automatic: pushing to `master` runs
+`.github/workflows/deploy.yml`, which builds the site and publishes it to
+GitHub Pages.
+
+**One-time setup:** in the repository's **Settings → Pages**, set the source to
+**GitHub Actions**.
