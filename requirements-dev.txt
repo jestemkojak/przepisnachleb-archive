@@ -1,0 +1,4 @@
+# Tooling used only to (re)generate site content from the Internet Archive.
+# NOT required to build, test, or deploy the site — keep it out of requirements.txt
+# and the CI deploy workflow. Install with:  uv pip install -r requirements-dev.txt
+wayback-restore @ git+https://github.com/jestemkojak/wayback-restore.git@v0.1.0
