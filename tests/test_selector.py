@@ -77,3 +77,14 @@ def test_malformed_timestamp_does_not_crash_selection():
     chosen = select_best(caps, date(2020, 8, 1), "przepisnachleb.pl")
     only = next(iter(chosen.values()))
     assert only.timestamp == "20200801000000"
+
+
+def test_prefers_anchor_year_not_hardcoded_2020():
+    # The preferred year must follow the anchor, not a hardcoded 2020.
+    caps = [
+        _cap("20200801000000"),   # 2020 — must NOT win when the anchor is 2015
+        _cap("20150610000000"),   # anchor-year capture — should win
+    ]
+    chosen = select_best(caps, date(2015, 6, 1), "przepisnachleb.pl")
+    only = next(iter(chosen.values()))
+    assert only.timestamp == "20150610000000"

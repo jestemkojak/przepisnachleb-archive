@@ -1,6 +1,8 @@
 from datetime import date
 from pathlib import Path
 
+import pytest
+
 from wayback_restore.__main__ import parse_anchor, build_config
 
 
@@ -9,13 +11,18 @@ def test_parse_anchor():
 
 
 def test_build_config_defaults():
-    cfg = build_config([])
-    assert cfg.domain == "przepisnachleb.pl"
+    cfg = build_config(["--domain", "example.com"])
+    assert cfg.domain == "example.com"
     assert cfg.anchor == date(2020, 8, 1)
     assert cfg.out == Path("site")
     assert cfg.delay == 0.75
     assert cfg.limit is None
     assert cfg.external is True
+
+
+def test_domain_is_required():
+    with pytest.raises(SystemExit):
+        build_config([])
 
 
 def test_build_config_overrides():

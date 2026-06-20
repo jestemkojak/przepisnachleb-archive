@@ -21,10 +21,11 @@ def _anchor_distance(capture, anchor):
 
 
 def _pick(caps, anchor):
-    in_2020 = [c for c in caps if c.timestamp[:4] == "2020"]
-    if in_2020:
-        return min(in_2020, key=lambda c: _anchor_distance(c, anchor))
-    older = [c for c in caps if c.timestamp[:4] < "2020"]
+    year = f"{anchor.year:04d}"
+    in_year = [c for c in caps if c.timestamp[:4] == year]
+    if in_year:
+        return min(in_year, key=lambda c: _anchor_distance(c, anchor))
+    older = [c for c in caps if c.timestamp[:4] < year]
     if older:
         return max(older, key=lambda c: c.timestamp)
     return min(caps, key=lambda c: c.timestamp)
