@@ -37,7 +37,7 @@ def convert_one(site_root, rel_path, out, domain, sources):
     record = extract_record(html, slug, source)
     if record is None:
         return None
-    page_rel_dir = ""
+    page_rel_dir = posixpath.dirname(rel_path)
     rewritten, plans = plan_images(
         record.content_html, page_rel_dir, domain,
         lambda rel: (site_root / rel).is_file(),

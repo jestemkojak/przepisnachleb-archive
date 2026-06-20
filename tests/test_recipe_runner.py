@@ -12,8 +12,8 @@ POST_HTML = """
   </div>
   <div class="entry-content">
     <p>Wymieszać mąkę.</p>
-    <a href="wp-content/uploads/bagietki.jpg">
-      <img src="wp-content/uploads/bagietki-150x150.jpg" alt="Bagietki"/></a>
+    <a href="../wp-content/uploads/bagietki.jpg">
+      <img src="../wp-content/uploads/bagietki-150x150.jpg" alt="Bagietki"/></a>
   </div>
 </body></html>
 """
