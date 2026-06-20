@@ -7,7 +7,7 @@ from recipe_md.__main__ import build_config
 
 def test_build_config_defaults():
     cfg = build_config(["--domain", "example.com"])
-    assert cfg.site == Path("site")
+    assert cfg.site == Path("wayback_site")
     assert cfg.out == Path("recipes")
     assert cfg.domain == "example.com"
     assert cfg.limit is None

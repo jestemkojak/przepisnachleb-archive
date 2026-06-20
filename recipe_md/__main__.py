@@ -7,7 +7,7 @@ from .runner import Config, run
 
 def build_config(argv):
     parser = argparse.ArgumentParser(prog="recipe_md")
-    parser.add_argument("--site", type=Path, default=Path("site"))
+    parser.add_argument("--site", type=Path, default=Path("wayback_site"))
     parser.add_argument("--out", type=Path, default=Path("recipes"))
     parser.add_argument("--domain", required=True)
     parser.add_argument("--limit", type=int, default=None)

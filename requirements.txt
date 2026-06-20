@@ -3,3 +3,5 @@ beautifulsoup4
 lxml
 pytest
 markdownify
+mkdocs-material
+mkdocs-literate-nav

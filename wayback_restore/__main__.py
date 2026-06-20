@@ -17,7 +17,7 @@ def build_config(argv):
     parser = argparse.ArgumentParser(prog="wayback_restore")
     parser.add_argument("--domain", required=True)
     parser.add_argument("--anchor", type=parse_anchor, default=date(2020, 8, 1))
-    parser.add_argument("--out", type=Path, default=Path("site"))
+    parser.add_argument("--out", type=Path, default=Path("wayback_site"))
     parser.add_argument("--delay", type=float, default=0.75)
     parser.add_argument("--limit", type=int, default=None)
     parser.add_argument("--external", dest="external", action="store_true", default=True)

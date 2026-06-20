@@ -14,7 +14,7 @@ def test_build_config_defaults():
     cfg = build_config(["--domain", "example.com"])
     assert cfg.domain == "example.com"
     assert cfg.anchor == date(2020, 8, 1)
-    assert cfg.out == Path("site")
+    assert cfg.out == Path("wayback_site")
     assert cfg.delay == 0.75
     assert cfg.limit is None
     assert cfg.external is True
