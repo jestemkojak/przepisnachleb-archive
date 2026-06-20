@@ -40,7 +40,7 @@ mkdocs build                  # render static HTML into site/
 
 ## Deployment
 
-Pushing to `master` runs `.github/workflows/deploy.yml`, which builds the site
+Pushing to `main` runs `.github/workflows/deploy.yml`, which builds the site
 and publishes it to GitHub Pages.
 
 **One-time setup:** in the repository's **Settings → Pages**, set the source to

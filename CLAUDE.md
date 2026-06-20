@@ -51,4 +51,4 @@ wayback-restore --domain przepisnachleb.pl --anchor 2018-06-01   # → wayback_s
 
 ## Publishing
 
-`.github/workflows/deploy.yml` builds the site (`site_build` → `mkdocs build --strict`) and deploys to GitHub Pages on push to `master`. The build tolerates known broken links in the legacy WordPress content via `validation: links: not_found: ignore` in `mkdocs.yml` — that suppression is deliberate; don't remove it without first cleaning those references out of `recipes/`.
+`.github/workflows/deploy.yml` builds the site (`site_build` → `mkdocs build --strict`) and deploys to GitHub Pages on push to `main`. The build tolerates known broken links in the legacy WordPress content via `validation: links: not_found: ignore` in `mkdocs.yml` — that suppression is deliberate; don't remove it without first cleaning those references out of `recipes/`.
